@@ -102,6 +102,9 @@ public sealed class IdempotencyMiddleware(RequestDelegate next, IIdempotencyStor
         }
 
         context.Response.StatusCode = stored.StatusCode;
+        // The stored body is byte-identical on replay, so expose an explicit
+        // signal for clients (the dashboard badges CREATED vs REPLAYED).
+        context.Response.Headers["X-Idempotent-Replay"] = "true";
         if (!string.IsNullOrEmpty(stored.ContentType))
         {
             context.Response.ContentType = stored.ContentType;

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SentinelPay · Idempotent Payment & Webhook Gateway</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">SP</span>
+    <div>
+      <h1>SentinelPay</h1>
+      <p>Idempotent payments &amp; signed webhook delivery — .NET 10 · PostgreSQL · Redis · Polly</p>
+    </div>
+  </div>
+  <nav>
+    <a href="/scalar/v1" target="_blank">Scalar docs</a>
+    <a href="/openapi/v1.json" target="_blank">OpenAPI</a>
+    <a href="/health" target="_blank">Health</a>
+    <a href="https://github.com/syawqy/sentinel-pay" target="_blank">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="card" id="how">
+    <h2>Watch the whole flow</h2>
+    <ol class="flow">
+      <li>Register a webhook endpoint (or use the built-in sandbox).</li>
+      <li>Create a payment — every request carries an <code>Idempotency-Key</code>.</li>
+      <li>The outbox row appears <span class="badge pending">Pending</span> in the same ACID transaction, then the worker delivers it → <span class="badge ok">Delivered</span>.</li>
+      <li>Re-send the identical request: the stored response replays byte-for-byte (<span class="badge replay">REPLAYED</span>), no second transaction.</li>
+    </ol>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Create payment</h2>
+      <form id="payment-form">
+        <label>Amount <input type="number" id="amount" min="0.01" step="any" value="25000" required></label>
+        <label>Currency
+          <select id="currency">
+            <option>IDR</option><option selected>USD</option><option>EUR</option>
+          </select>
+        </label>
+        <label>Description <input type="text" id="description" maxlength="200" placeholder="e.g. Invoice #42"></label>
+        <label>Idempotency-Key
+          <span class="key-row">
+            <input type="text" id="idem-key" readonly>
+            <button type="button" id="regen" class="ghost">↻ new key</button>
+          </span>
+        </label>
+        <div class="actions">
+          <button type="submit" class="primary">POST /api/payments</button>
+          <button type="button" id="replay" class="ghost" disabled>Replay same request</button>
+        </div>
+      </form>
+      <div id="payment-result" class="result" hidden>
+        <div class="result-head">
+          <span id="result-badge" class="badge"></span>
+          <span id="result-meta" class="muted"></span>
+        </div>
+        <pre id="result-json"></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Webhook endpoints</h2>
+      <form id="webhook-form">
+        <label>URL <input type="url" id="hook-url" placeholder="https://example.test/hook" required></label>
+        <label>Secret <input type="text" id="hook-secret" placeholder="HMAC-SHA256 secret" required></label>
+        <div class="actions"><button type="submit" class="primary">Register</button></div>
+      </form>
+      <table class="table" id="webhooks-table">
+        <thead><tr><th>URL</th><th>Active</th><th>Created</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Outbox — transactional delivery log <span class="muted" id="outbox-note">(auto-refresh 3s)</span></h2>
+    <table class="table" id="outbox-table">
+      <thead><tr><th>Event</th><th>Status</th><th>Attempts</th><th>Endpoint</th><th>Last error</th><th>Created</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Payments</h2>
+      <table class="table" id="payments-table">
+        <thead><tr><th>Id</th><th>Amount</th><th>Status</th><th>Idempotency key</th><th>Replayed</th><th>Created</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Sandbox inbox — received deliveries <span class="muted" id="inbox-note">(auto-refresh 3s)</span></h2>
+      <table class="table" id="inbox-table">
+        <thead><tr><th>Received</th><th>HMAC</th><th>Payload preview</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<footer>
+  SentinelPay · one transaction saves the payment <em>and</em> its outbox message; a BackgroundService drains the outbox with
+  <code>FOR UPDATE SKIP LOCKED</code>, signs each delivery with HMAC-SHA256 and retries through a Polly pipeline before dead-lettering.
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

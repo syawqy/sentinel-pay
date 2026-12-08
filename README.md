@@ -62,6 +62,28 @@ for real in Docker.
   webhook targets, `Microsoft.AspNetCore.Mvc.Testing` hosting the real API: the four
   scenarios from the spec plus unit tests and a gated E2E flow.
 
+## Built-in dashboard
+
+The API ships a zero-build frontend at `/` (vanilla JS + fetch under `wwwroot/`,
+served via `UseDefaultFiles`/`UseStaticFiles`) so the whole gateway story is
+visible without writing a client:
+
+- **Create payment** — amount / currency / description plus an auto-generated
+  `Idempotency-Key`; **Replay same request** re-sends the identical request and
+  the badge flips to `REPLAYED` (the API answers with the stored body plus an
+  `X-Idempotent-Replay: true` header).
+- **Outbox — transactional delivery log** — auto-refreshing table of
+  `PaymentSucceeded` messages: `Pending → Delivered / DeadLetter`, attempt
+  count, last error and target endpoint.
+- **Webhook endpoints** — register delivery targets (URL + HMAC secret) live.
+- **Sandbox inbox** — deliveries received by the built-in receiver with the
+  HMAC verdict (`valid` / `invalid`).
+- **Payments** — booked transactions with their idempotency keys and replay
+  flags.
+
+Open <https://sentinel.syawqy.my.id> and watch one payment travel from the
+form to a signed webhook delivery.
+
 ## Architecture
 
 ```mermaid

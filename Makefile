@@ -35,4 +35,4 @@ smoke: ## Start the stack, wait until it answers, then exercise the idempotency 
 	curl -fsS "http://127.0.0.1:$(PORT)/api/outbox?limit=5"
 
 e2e: ## End-to-end flow against the deployed web app (public URL)
-	E2E_BASE_URL=$${E2E_BASE_URL:-$(E2E_BASE_URL)} dotnet test --filter FullyQualifiedName~E2EFlowTests
+	E2E_BASE_URL=$${E2E_BASE_URL:-$(E2E_BASE_URL)} dotnet test --filter FullyQualifiedName~IntegrationTests.E2E

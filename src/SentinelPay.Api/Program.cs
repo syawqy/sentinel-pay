@@ -68,11 +68,14 @@ for (var attempt = 1; ; attempt++)
 app.UseExceptionHandler();
 app.UseIdempotency();
 
+app.UseDefaultFiles();   // "/" -> /index.html: the built-in dashboard
+app.UseStaticFiles();    // wwwroot: index.html, app.js, styles.css
+
 app.MapControllers();
 app.MapOpenApi();                // /openapi/v1.json
 app.MapScalarApiReference();     // /scalar/v1
 
-app.MapGet("/", () => Results.Json(new
+app.MapGet("/api/info", () => Results.Json(new
 {
     service = "SentinelPay",
     description = "Idempotent payment & webhook gateway (.NET 10, PostgreSQL, Redis).",
