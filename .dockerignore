@@ -1,0 +1,10 @@
+.git
+.gitignore
+**/bin
+**/obj
+docs
+tests
+README.md
+Makefile
+docker-compose.yml
+LICENSE
