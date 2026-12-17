@@ -100,6 +100,14 @@ flowchart LR
   OTEL[OpenTelemetry: ASP.NET Core, EF, HttpClient, Redis + SentinelPay.Outbox source] -.->|OTLP| JA[Jaeger]
 ```
 
+### Distributed trace (Jaeger)
+
+One end-to-end trace connects `POST /api/payments` (Redis idempotency lock, PostgreSQL
+atomic payment + outbox write) with the asynchronous `SentinelPay.Outbox` (`outbox.deliver`)
+worker spans and the signed `POST /sandbox/webhook` deliveries:
+
+![Distributed trace in Jaeger](docs/jaeger-trace.png)
+
 ## Quick start
 
 ```bash
@@ -188,8 +196,9 @@ delivery with a valid signature → outbox row `Delivered`.
 - **Testcontainers over mocked storage.** The scenarios are about database behavior
   (unique-index races, `FOR UPDATE SKIP LOCKED`, transactional writes) — mocking EF
   would test the mock. WireMock.Net covers only the external HTTP boundary.
-- **No GitHub Actions.** Everything runs locally with one command (`make up` /
-  `make test`), matching the rest of the portfolio.
+- **Self-contained local & containerized workflow.** One command (`make up` /
+  `make test`) brings up the full stack or runs the real-infrastructure test suite
+  with zero external SaaS dependencies, matching the rest of the portfolio.
 
 ## HTTP surface
 

@@ -46,7 +46,7 @@ services:
     environment:
       ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=sentinel_pay;Username=sentinel;Password=sentinel"
       Redis__ConnectionString: "redis:6379,abortConnect=false"
-      OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4318"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4317"
       OTEL_SERVICE_NAME: "sentinel-pay-api"
       Outbox__PollIntervalMs: "1000"
     ports:
